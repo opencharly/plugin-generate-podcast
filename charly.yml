@@ -139,6 +139,8 @@ check-desk-schema-pod:
                 g init -q
                 echo below > "$d/README.md" && g add -A && g commit -q -m 'below the floor (#1)' -m '## Summary' && g tag v2026.270.0100
                 echo verb > "$d/README.md" && g add -A && g commit -q -m 'alpha adds a new verb (#3)' -m "$(printf '## Summary\n\nprovider: x\nmeasured 42 repos')" && g tag v2026.280.0704
+                # a merge whose record cannot be recovered: no PR body in the message and no PR named in the subject
+                echo gap > "$d/README.md" && g add -A && g commit -q -m 'a merge that names no pull request' && g tag v2026.281.0900
                 BIN=$(ls -1 /usr/local/lib/charly/plugins/*generate-podcast* 2>/dev/null | grep -v '\.providers' | head -1)
                 test -x "$BIN"
                 "$BIN" resolve --root /tmp/fx --cutoff 2026.274 > /tmp/bundle.json
@@ -147,6 +149,9 @@ check-desk-schema-pod:
                 grep -q 'measured 42 repos' /tmp/bundle.json
                 ! grep -q 'alpha@2026.270.0100' /tmp/bundle.json
                 grep -q '"digest"' /tmp/bundle.json
+                # the unrecoverable merge is a tag gap, never an entry
+                grep -q '"tag": "v2026.281.0900"' /tmp/bundle.json
+                ! grep -q 'alpha@2026.281.0900' /tmp/bundle.json
             - check: the SHIPPED command refuses a cutoff that is not a CalVer floor (a check that can fail)
               id: desk-cli-resolve-rejects
               context: [runtime]
