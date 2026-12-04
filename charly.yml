@@ -39,8 +39,8 @@ defaults:
         max_mb: 128
 
 import:
-    - arch: '@github.com/opencharly/distro-arch:v2026.314.0703'
-    - cachyos: '@github.com/opencharly/distro-cachyos:v2026.319.1138'
+    - arch: '@github.com/opencharly/distro-arch:v2026.326.1455'
+    - cachyos: '@github.com/opencharly/distro-cachyos:v2026.336.2133'
 
 discover:
     - path: candy
@@ -66,7 +66,7 @@ desk-schema:
         # three pacman warnings for a binary the base already ships. The dependency is proven by USE: the
         # bed's desk-cli-git-log step runs `git init`/`git log` in this image and fails without it.
         candy:
-            - cue
+            - '@github.com/opencharly/layer-cue:v2026.314.0705'
             - desk-plugin-consumer
             # A CHECK BED needs the pod to STAY UP for the live checks: without a long-running
             # service the container exits and `start` fails (measured: start FAIL, exit 1, while
@@ -252,7 +252,9 @@ check-desk-schema-pod:
                     cat /tmp/rx-gh.err >&2; exit 1
                   fi
                 }
-                live 'issues:opencharly/opencharly?state=all&limit=3'
+                # the search form returns ISSUES only; the plain issues endpoint also lists PRs, so its newest
+                # items can all be PRs and the query then (truly) matches no issue
+                live 'issues:opencharly/opencharly?q=is:closed&limit=3'
                 live 'prs:opencharly/plugin-generate-podcast?merged-since=2026-10-01&limit=2'
                 # a repository that does not exist is a NAMED refusal, not an empty answer
                 if "$BIN" resolve --root /tmp/rx --source 'issues:opencharly/no-such-repo-xyz?state=all' >/dev/null 2>&1; then
