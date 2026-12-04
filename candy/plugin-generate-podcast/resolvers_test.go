@@ -63,7 +63,7 @@ func TestGlobRegexp(t *testing.T) {
 		{"*.md", "docs/README.md", false}, // `*` stays inside one segment
 		{"docs/?.md", "docs/a.md", true},
 		{"docs/?.md", "docs/ab.md", false},
-		{"CHANGELOG/2026.*.md", "CHANGELOG/2026.280.0704.md", true},
+		{"notes/2026.*.md", "notes/2026.280.0704.md", true},
 	}
 	for _, c := range cases {
 		re, err := globRegexp(c.pattern)
@@ -306,7 +306,7 @@ func ghServer(t *testing.T) *httptest.Server {
 	})
 	mux.HandleFunc("/repos/opencharly/plugin-generate-podcast/pulls/3", func(w http.ResponseWriter, _ *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]any{
-			"number": 3, "title": "the emitter lands", "body": "the PR body IS the changelog",
+			"number": 3, "title": "the emitter lands", "body": "the PR body is the merge record",
 			"merged_at": "2026-10-08T12:00:00Z", "additions": 120, "deletions": 4,
 			"changed_files": 3, "html_url": "https://example.invalid/3",
 		})
@@ -366,28 +366,29 @@ func TestResolveIssuesAndPRs(t *testing.T) {
 	}
 }
 
-func TestResolveChangelogWindowSpecAndRefusals(t *testing.T) {
-	root := tree(t, "2026.274")
-	b, err := resolveOne(t, root, "changelog-window:opencharly@2026.274", Deps{Tags: map[string][]string{"alpha": {"v2026.281.0829"}}})
+func TestResolveMergeWindowSpecAndRefusals(t *testing.T) {
+	root := gitTree(t)
+	var calls []string
+	b, err := resolveOne(t, root, "merge-window:opencharly@2026.274", Deps{Get: prAPI(&calls)})
 	if err != nil {
-		t.Fatalf("changelog-window through the resolver grammar: %v", err)
+		t.Fatalf("merge-window through the resolver grammar: %v", err)
 	}
 	if len(b.Entries) != 3 || b.Cutoff != "2026.274" {
-		t.Fatalf("want the 3 entries at/after the floor and the floor recorded, got %d entries, cutoff %q", len(b.Entries), b.Cutoff)
+		t.Fatalf("want the 3 merges at/after the floor and the floor recorded, got %d entries, cutoff %q", len(b.Entries), b.Cutoff)
 	}
-	if len(b.Tag_gaps) != 1 || b.Tag_gaps[0].Tag != "v2026.281.0829" {
-		t.Errorf("the tag reconciliation is lost when the resolver is driven by spec: %+v", b.Tag_gaps)
+	if len(b.Tag_gaps) != 1 || b.Tag_gaps[0].Tag != "v2026.279.1200" {
+		t.Errorf("the tag gaps are lost when the resolver is driven by spec: %+v", b.Tag_gaps)
 	}
-	// the changelog-window spec keeps the REAL scan counts -- it walked the three repo dirs
+	// the merge-window spec keeps the REAL scan counts -- it read the three checkouts
 	if b.Repos_scanned != 3 || b.Repos_with_entries != 3 {
-		t.Errorf("the changelog-window scan counts were lost: scanned=%d with_entries=%d", b.Repos_scanned, b.Repos_with_entries)
+		t.Errorf("the merge-window scan counts were lost: scanned=%d with_entries=%d", b.Repos_scanned, b.Repos_with_entries)
 	}
 
 	// a word outside the vocabulary, a spec that resolves nothing, and colliding ids are all refused
 	if _, err := resolveOne(t, root, "telepathy:alpha", Deps{}); err == nil {
 		t.Error("expected an error for an unknown resolver word")
 	}
-	if _, err := resolveOne(t, root, "changelog-window:2099.001", Deps{}); err == nil {
+	if _, err := resolveOne(t, root, "merge-window:2099.001", Deps{}); err == nil {
 		t.Error("expected an error when a spec resolves nothing")
 	}
 	if _, err := ParseSpec("file"); err == nil {
@@ -416,7 +417,7 @@ func TestResolveChangelogWindowSpecAndRefusals(t *testing.T) {
 	}
 	// ... and a bundle assembled from explicit sources counts the repos it reaches rather than claiming
 	// to have scanned a tree it never walked
-	explicit, err := resolveOne(t, root, "file:alpha@HEAD:CHANGELOG/2026.280.0704.md", Deps{})
+	explicit, err := resolveOne(t, root, "file:alpha@HEAD:README.md", Deps{})
 	if err != nil {
 		t.Fatalf("file resolver: %v", err)
 	}

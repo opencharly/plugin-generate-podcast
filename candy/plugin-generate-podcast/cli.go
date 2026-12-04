@@ -21,13 +21,13 @@ emit turns a VALIDATED #Episode (cue export of schema/episode.cue) into the epis
 cue lines podcast-render consumes. With --bundle it also runs the renderer's input gate: every segment's
 receipt_source must name a source in that bundle, and the episode's source count must match it.
 
-resolve builds a #SourceBundle. With no --source it walks every repo's CHANGELOG/ at or after the CalVer
-floor (the changelog-window resolver, with each entry's digest and the tag gaps reconciled). With --source
+resolve builds a #SourceBundle. With no --source it reads every repo's merges tagged at or after the CalVer
+floor (the merge-window resolver: each tagged squash commit's PR body, its digest, and the tag gaps). With --source
 it resolves the named refs instead; the resolver words are the schema's #Resolver vocabulary:
 
   file             repo@ref:path                  one document
   glob             repo@ref:src/**/*.go           a file set, each file a source
-  changelog-window org@<calver-floor>             every repo's CHANGELOG/ at/after the floor
+  merge-window     org@<calver-floor>             every repo's tagged merges at/after the floor
   git-log          repo@<range>:path              commits and their messages
   issues           org/repo?state=&label=&q=&limit=       a GitHub issue query
   prs              org/repo?merged-since=YYYY-MM-DD&label=&path=&limit=   a merged-PR query, body + diffstat
@@ -129,7 +129,7 @@ func cliResolve(args []string, out, errw io.Writer) int {
 	fs := flag.NewFlagSet("resolve", flag.ContinueOnError)
 	fs.SetOutput(errw)
 	root := fs.String("root", "", "checkout to resolve refs against")
-	cutoff := fs.String("cutoff", "", "CalVer floor, e.g. 2026.274 (the default changelog-window walk)")
+	cutoff := fs.String("cutoff", "", "CalVer floor, e.g. 2026.274 (the default merge-window walk)")
 	var sources stringsFlag
 	fs.Var(&sources, "source", "a <resolver>:<ref> to resolve; repeatable")
 	if err := fs.Parse(args); err != nil {
@@ -153,7 +153,7 @@ func cliResolve(args []string, out, errw io.Writer) int {
 			fmt.Fprintln(errw, "generate-podcast resolve: --cutoff (or at least one --source) is required")
 			return 2
 		}
-		specs = append(specs, Spec{Resolver: "changelog-window", Ref: *cutoff})
+		specs = append(specs, Spec{Resolver: "merge-window", Ref: *cutoff})
 	}
 	b, err := Resolve(specs, Deps{Root: *root, Cutoff: *cutoff})
 	if err != nil {

@@ -74,9 +74,10 @@ func TestCliUsageErrors(t *testing.T) {
 	}
 }
 
-// resolve drives the resolver through the CLI against a real (temp) tree.
+// resolve drives the resolver through the CLI against a real (temp) tree of checkouts whose merges carry
+// their PR bodies, so the uninjected resolver needs no live API call.
 func TestCliResolve(t *testing.T) {
-	root := tree(t, "2026.274")
+	root := buildGitTree(t, false)
 	var out, errw bytes.Buffer
 	if rc := Run([]string{"resolve", "--root", root, "--cutoff", "2026.274"}, &out, &errw); rc != 0 {
 		t.Fatalf("resolve exited %d: %s", rc, errw.String())
