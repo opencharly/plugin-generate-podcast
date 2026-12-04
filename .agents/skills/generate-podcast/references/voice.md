@@ -42,14 +42,11 @@ Load-bearing pairs for a script:
 | **artifact** — the built form of a box, an image or a disk | — |
 | **document** / **node** / **identity** | workspace / entity |
 
-Two traps worth knowing before correcting someone on air:
+One trap worth knowing before correcting someone on air:
 
 - **Repo NAMES are not vocabulary.** The org really does contain `plugin-substrate/` and
   `layer-check-substrate-layer/`. Those names are true. The *generic architectural noun* is still
   **venue** — do not call a repo name wrong.
-- **`GRIEVANCES.md` and `TODO.md` predate the registry.** Their YAML examples use the older
-  vocabulary (`candy:`, `base:`, `distro:`, `plan:`). Quote their *prose*; never present their YAML as
-  the current shape.
 
 ## The pinch — how a change brings the agentic revolution forward
 
@@ -63,8 +60,8 @@ The forms that are actually true, roughly in order of strength:
    that what they do can be *verified* by someone who did none of the work. A new deterministic
    `check:` step, a fresh disposable proof, a judge with no hand in the making — each one buys trust,
    and trust is what the next room costs.
-2. **It removed a place where a failure could hide.** R1 (root-cause every anomaly before remediating)
-   and R4 (no sleep, no blind retry, no suppression that hides a race). A hidden failure is worse than
+2. **It removed a place where a failure could hide.** C1 (root-cause every anomaly before remediating)
+   and C5 (no sleep, no blind retry, no suppression that hides a race). A hidden failure is worse than
    an expensive one, because it poisons every decision made from the record.
 3. **It widened what one recipe can become.** The same declaration pouring into one more venue is the
    long arc: more capability reachable by the same author, not more things to learn.
@@ -94,7 +91,7 @@ there is the fastest way to lose the audience.
 
 > **TEMPER:** A plugin-versus-plugin CUE definition-name collision used to unify silently. Two plugins
 > declaring the same definition would quietly become one, and the second plugin's meaning would just
-> disappear. `CHANGELOG/…` for charly#770.
+> disappear. charly#770.
 > **CONCH:** *Silently* is the killer word. Nothing failed, nothing warned, and you would ship a box
 > that believed something untrue about itself.
 > **TEMPER:** Now it is a hard error, and the fix landed with the test that fails without it.
