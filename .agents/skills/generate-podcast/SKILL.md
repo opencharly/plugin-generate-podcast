@@ -7,149 +7,102 @@ description: |-
   "what changed this week" story destined for opencharly/news-podcast.
 ---
 
-# generate-podcast — the podcast desk
+# generate-podcast — narrating a window of merged change as a two-host episode
 
-## Overview
+## When to load
 
-The podcast desk turns a window of MERGED changes into a **NotebookLM-style two-host podcast
-script**: the "here is what we just built, and why it matters" show for the agentic revolution.
-Everything else in this corpus documents how to build, land and verify change. This skill is how
-that change gets **narrated** — to the people who use charly, and to the agents who inherit it.
+Load when the task is to narrate landed change — an episode, an audio-overview script, a "what
+changed this week" story for `opencharly/news-podcast` — not to make the change. The artifact is a
+**script**: this skill ships no audio, no TTS and no scheduler. Not for the reference
+documentation site (`/charly-build:docs`).
 
-A script is written by an agent following this skill. The skill ships no audio, no TTS and no
-scheduler: the artifact is a **script**, and it is the input to whatever voice the operator wants to
-put on it.
+## Rules that never bend
 
-Two jobs, in this order, always:
+1. **Facts first, revolution second — never the revolution instead of the fact.** State the
+   mechanism, then what it makes possible; the second sentence never stands without the first.
+   "The retry loop now synchronizes on an event instead of sleeping" is a story a listener can
+   check; "we made agents unstoppable" in its place is a lie with a laugh track.
+2. **Every claim resolves to a file, a tag, a PR number or a pasted command output.** No host
+   "recalls" a detail: what is not in the gathered sources or the normative documents is not in
+   the script.
+3. **TEMPER wins every disagreement about a fact; a line TEMPER cannot cite is cut.** It is not a
+   bit.
+4. **CONCH wins every disagreement about emphasis** — which change leads, which gets the big
+   finish. TEMPER decides only what is true.
+5. **Every change segment ends with its honest limit.** A segment with no limit is a segment
+   TEMPER has not finished.
+6. **Every episode opens with its `sources:` block, `gaps:` included.** An episode without its
+   receipts is not publishable.
+7. **One episode, one file: `episodes/<YYYY-MM-DD>-<slug>.md`**, the date being the END of the
+   covered window in UTC — never a CalVer, which would collide with the repo's own merge tags.
+8. **Never quietly rewrite a published episode's facts.** Correct them in an explicit correction
+   commit, or on the air in the next episode, and say so: the desk's value is a record that can be
+   trusted.
 
-1. **Get the facts straight.** Every claim in the script resolves to a file, a tag, a PR number or a
-   pasted command output. A listener must be able to check the show.
-2. **Make it land.** Funny, warm and genuinely excited — because the thing being described is
-   genuinely exciting, and a dull telling of a revolution is a small betrayal of it.
+## The procedure
 
-They are not in tension. The repo's own writing proves it: `GRIEVANCES.md` is deadpan and funny
-*because* every joke is a mechanism joke. Humour that survives a fact-check is the only humour this
-desk ships.
+1. **Gather and prove the window.** Follow `references/sources.md`: discover the landings in the
+   window, reconcile each with its tag, and write the `sources:` block (repo@ref per claim, plus
+   `gaps:` for what the window could not cover).
+2. **Take the voice.** Read `references/voice.md` before writing a line: the voice contract, the
+   closed vocabulary, the agentic-revolution beat, and the anti-patterns that send a script back.
+   Humour that survives a fact-check is the only humour this desk ships.
+3. **Cast the two hosts** — unequal in temperament, equal in authority:
 
-## The one law
+   | Host | Job | The failure they exist to prevent |
+   |---|---|---|
+   | **CONCH** | The enthusiast. Connects each change to what it makes newly possible. Warm, quick, happy to be amazed. | Hype with nothing under it. |
+   | **TEMPER** | The fact-anchor. Dry, sceptical, precise. Names the file, tag or PR behind every claim; may say "that is not what the entry says". | A show that is fun and wrong. |
 
-**Facts first, revolution second — and never the revolution instead of the fact.**
+   They trade, they do not lecture: interruption, finished sentences, real surprise. Short lines;
+   a question that is really a setup; a correction that is really a punchline:
 
-The failure this law exists for is the flattering segment: a change whose honest description is
-"the retry loop now synchronizes on an event instead of sleeping", narrated as "we made agents
-unstoppable". The first sentence is a fact a listener can verify and a story they will remember.
-The second is a lie with a laugh track, and it makes every true claim around it cheaper.
+   > **CONCH:** So the retry loop finally got patient?
+   > **TEMPER:** The opposite. It stopped sleeping — it waits on the event now.
+4. **Write the episode in this shape** — about 8–14 minutes (1,200–2,000 words); deviate with a
+   reason, never by accident:
+   1. **Cold open (2–4 lines)** — one concrete, surprising, TRUE image from the window's changes.
+      Not a greeting; the best cold open is the mechanism itself.
+   2. **The clock (one beat)** — TEMPER, flatly: the tag range, the date, how many landings, and
+      the gaps. This is the show's integrity statement.
+   3. **Three to five change segments** — one landing, or one tight cluster, each in four beats:
+      **the mechanism** (TEMPER can cite it) → **the receipt** (the tag or PR, named out loud) →
+      **the unlock** (CONCH's beat) → **the honest limit**.
+   4. **The pinch** — one segment, no new changes: *how does this bring the agentic revolution
+      forward?* Its honest forms are in `references/voice.md`; it is almost never "a new feature".
+   5. **The sign-off (2–3 lines)** — where the receipts live (the `sources:` block), what is next
+      (the open work, from the issue ledger), and one line of genuine feeling.
+5. **Fact-check as TEMPER.** Walk every line against the `sources:` block; cut what has no
+   receipt, and add the limit any segment lacks.
+6. **Publish to `opencharly/news-podcast`**, a pure content repo — no `charly.yml`, no candy, no
+   gitlink; the recipe stays here so an episode commit never churns the marketplace:
 
-So: state the mechanism, then say what it makes possible. Never reverse the order, and never let the
-second sentence stand without the first.
+   ```text
+   opencharly/news-podcast/
+     README.md                            # public: what this repo is + the episode index
+     AGENTS.md                            # thin signpost → load /charly-tools:generate-podcast
+     .github/workflows/tag-on-merge.yml   # REQUIRED: the CalVer tag at every merge commit
+     episodes/<YYYY-MM-DD>-<slug>.md      # one file per episode
+   ```
 
-## The two hosts
+   PR-only, like every repo: load `/charly-internals:git-workflow` BEFORE any git or `gh` action
+   (a `feat/<slug>` branch in a session worktree, the whole body before the push, the org
+   `charly/pr-validator` gate). The PR body becomes the squash commit that records the episode.
 
-Two voices, deliberately unequal in temperament and equal in authority. Naming the roles is what
-makes the fact-check a *character* rather than a rule that gets skipped at the end.
+## When it goes wrong
 
-| Host | Job | The failure they exist to prevent |
+| Symptom | Cause | The ONE action |
 |---|---|---|
-| **CONCH** | The enthusiast. Connects each change to what it makes newly possible. Keeps stirring. Warm, quick, happy to be amazed. | Hype with nothing under it. |
-| **TEMPER** | The fact-anchor. Dry, sceptical, precise. Must be able to name the file, tag or PR behind every claim, and is allowed to say "that is not what the entry says". | A show that is fun and wrong. |
+| A segment sounds bigger than its entry ("unstoppable agents") | the unlock replaced the mechanism | rewrite it mechanism-first; cut the line if TEMPER cannot cite it |
+| A host states a detail no source carries | a host "recalled" it | cut the line |
+| The script reads as alternating monologues | the hosts lecture instead of trading | rewrite as interruption: short lines, a question that is really a setup, a correction that is really a punchline |
+| A segment ends on the unlock | the honest limit was skipped | add what it does not do, or what is still open |
+| A landing in the window cannot be proven | no tag, or no reachable record | list it under `gaps:`; it stays out of the script |
+| A published episode carries a wrong fact | it shipped before the fact-check caught it | an explicit correction commit, or a correction on the air, said out loud |
 
-Rules for the pair:
+## References
 
-- **TEMPER wins every disagreement about a fact.** It is not a bit. If TEMPER cannot cite it, the
-  line is cut.
-- **CONCH wins every disagreement about emphasis** — which change leads the show, which gets the big
-  finish. TEMPER does not decide what matters, only what is true.
-- **They trade; they do not lecture.** NotebookLM's format works because the two hosts interrupt,
-  finish each other's sentences and get genuinely surprised. Write interruption, not alternating
-  monologue. Short lines. A question that is really a setup. A correction that is really a punchline.
-- **Neither host knows more than the sources.** No host may "recall" an architecture detail. If a
-  fact is not in the gathered change-set or in the normative documents, it does not go in the script.
-
-## The episode shape
-
-A default 8–14 minute script (about 1,200–2,000 words), in this order. Deviate with a reason, never
-by accident.
-
-1. **Cold open (2–4 lines).** One concrete, surprising, TRUE image from this window's changes. Not a
-   greeting. The best cold opens are the mechanism itself — a socket "wearing a costume", a check
-   that has never failed proving nothing.
-2. **The clock (one beat).** What window this is: the tag range, the date, and how many landings.
-   TEMPER says it flatly. This is the show's integrity statement — it tells the listener exactly what
-   was and was not covered, **including the gaps** (`references/sources.md`).
-3. **Three to five change segments (the body).** One landing, or one tight cluster, per segment.
-   Every segment has the same four beats, in this order:
-   - **the mechanism** — what actually changed, in plain words (TEMPER can cite it);
-   - **the receipt** — the entry, tag or PR, named out loud;
-   - **the unlock** — what is newly possible that was not (CONCH's beat);
-   - **the honest limit** — what it does not do, or what is still open. Never skip this. A segment
-     with no limit is a segment TEMPER has not finished.
-4. **The pinch (the agentic-revolution beat).** One segment, no new changes, answering the standing
-   question: *how does this bring the agentic revolution forward?* The honest forms of that answer
-   are in `references/voice.md` — it is almost never "a new feature".
-5. **The sign-off (2–3 lines).** Where the receipts live (the episode's `sources:` block), what is
-   next (the open work, from `TODO.md` or the issue ledger), and one line of genuine feeling.
-
-## Sourcing and voice — the two references
-
-- `references/sources.md` — **how to gather the latest changes and prove them.** The exact discovery
-  commands, the `CHANGELOG/` filename filter, the tag→entry reconciliation, the merged-PR-body
-  fallback, and the `sources:` provenance block every episode carries.
-- `references/voice.md` — **how to sound like this project.** The voice contract, the closed
-  vocabulary that keeps the script honest, the agentic-revolution beat, worked before/after
-  examples, and the anti-patterns that get a script sent back.
-
-Read both before writing. They are not optional polish: `sources` is the fact gate, and `voice` is
-what keeps the desk from becoming a press release.
-
-## Publishing
-
-Episodes live in the dedicated **`opencharly/news-podcast`** repo — a pure content repo: no `charly.yml`, no
-candy, no submodule gitlink. Scripts in, nothing else. The desk's *recipe* is this skill, in the `/charly-tools` family; the desk's *output* is the `news-podcast` repo. Keeping them apart is deliberate: if the
-content repo owned the skill entity, every episode commit would churn the marketplace refs pin and
-re-trigger the daily refresh.
-
-```text
-opencharly/news-podcast/
-  README.md                            # public: what this repo is + the episode index
-  AGENTS.md                            # thin signpost → load /charly-tools:generate-podcast
-  .github/workflows/tag-on-merge.yml   # REQUIRED: CalVer tag + CHANGELOG on merge
-  CHANGELOG/                           # per-CalVer history, written by tag-on-merge
-  episodes/
-    <YYYY-MM-DD>-<slug>.md             # one file per episode
-```
-
-Rules:
-
-- **One episode, one file**, named `episodes/<YYYY-MM-DD>-<slug>.md`, where the date is the **end of
-  the covered window** in UTC. Episode filenames deliberately do NOT use CalVer: the repo's own
-  releases already mint `v<YYYY>.<DDD>.<HHMM>` at merge, and reusing that form for content would
-  collide with the tag namespace.
-- **Every episode opens with a `sources:` provenance block** (shape in `references/sources.md`)
-  listing the exact repo@ref and `CHANGELOG/` entry behind each claim, plus a `gaps:` list for
-  anything the window could not cover. An episode without its receipts is not publishable.
-- **PR-only, like everything else.** Load `/charly-internals:git-workflow` BEFORE any git or `gh`
-  action: branch `feat/<slug>` in a session worktree, write the whole PR body before the push, and
-  let the org's `charly/pr-validator` gate the merge. The PR body IS that repo's changelog entry.
-- **Never quietly rewrite a published episode's facts to erase an error.** Correct it in an explicit
-  correction commit (or on the air in the next episode) and say so — the desk's whole value is that
-  its record can be trusted.
-
-## Cross-References
-
-- `/charly-internals:git-workflow` — the landing mechanics for publishing an episode (load before
-  any git/`gh` action).
-- `/charly-internals:repo-setup` — the new-repo checklist that created `opencharly/news-podcast`, the
-  required `tag-on-merge.yml` caller in particular.
-- `/charly-internals:guidance` — where guidance belongs, and why the recipe is a skill while the
-  output is a repo.
-- `/charly-internals:marketplace` — how this skill is projected from its entity into the corpus.
-- `/charly-internals:delegation` and `/charly-internals:session` — the delegation and ledger
-  discipline the desk runs under.
-
-## When to Use This Skill
-
-Invoke when the task is to **narrate** landed change rather than make it: drafting a podcast or
-audio-overview script, a changelog digest, release-notes narration, an "episode", a "what changed
-this week" story, or anything destined for `opencharly/news-podcast`. Not for writing a `CHANGELOG/` entry
-(that is `tag-on-merge`'s output from the PR body) and not for the reference documentation site
-(that is `/charly-build:docs`).
+- `references/sources.md` — step 1: the discovery commands, the tag reconciliation and the
+  `sources:` provenance block every episode carries.
+- `references/voice.md` — step 2: the voice contract, the closed vocabulary, worked
+  before/after examples and the anti-patterns.
