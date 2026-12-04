@@ -118,7 +118,7 @@ func TestValidateOutputsChecksAgainstSelection(t *testing.T) {
 	}
 }
 
-// A tag with no CHANGELOG entry is a landing the record does not narrate. Fails without the guard: the
+// A merge whose record could not be recovered is a landing the record does not narrate. Fails without the guard: the
 // episode claimed a fully covered window while the bundle held a gap.
 func TestValidateOutputsRequiresTheGapBeStated(t *testing.T) {
 	b := receiptBundle()
@@ -127,7 +127,7 @@ func TestValidateOutputsRequiresTheGapBeStated(t *testing.T) {
 		t.Fatal("an empty gaps list was accepted while the window held a tag gap")
 	}
 	out := typedOutputs("adds a new verb")
-	out.Gaps = []string{"v2026.281.0829 is a tag with no CHANGELOG file"}
+	out.Gaps = []string{"v2026.281.0829 is a merge with no recoverable record"}
 	if err := ValidateOutputs(out, b, nil); err != nil {
 		t.Fatalf("a stated gap was refused: %v", err)
 	}

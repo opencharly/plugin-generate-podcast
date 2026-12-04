@@ -61,7 +61,7 @@ Measured here, each by running the gate rather than reading a doc — the failur
 ## Landing
 
 PR-only. The merge gate is the org-wide `charly/pr-validator` (required check `validate / validate`);
-`tag-on-merge` writes `CHANGELOG/<CalVer>.md` from the PR body. The authoritative rulebook is the umbrella
+the squash commit carries the PR body, and `tag-on-merge` tags it. The authoritative rulebook is the umbrella
 `AGENTS.md` in `opencharly/opencharly`.
 
 **Never declare a capability that is not implemented.** A `plugin.providers:` entry is a published claim —

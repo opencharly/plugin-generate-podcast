@@ -132,15 +132,19 @@ check-desk-schema-pod:
               run_as: "${USER}"
               command: |
                 set -eu
-                d=/tmp/fx/alpha/CHANGELOG
-                mkdir -p "$d"
-                printf '# alpha adds a new verb\nprovider: x\nmeasured 42 repos\n' > "$d/2026.280.0704.md"
-                printf '# below the floor\n' > "$d/2026.270.0100.md"
+                # a real checkout whose merges carry their PR bodies: one tag at/above the floor, one below
+                d=/tmp/fx/alpha
+                rm -rf /tmp/fx && mkdir -p "$d"
+                g() { git -C "$d" -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false -c tag.gpgsign=false "$@"; }
+                g init -q
+                echo below > "$d/README.md" && g add -A && g commit -q -m 'below the floor (#1)' -m '## Summary' && g tag v2026.270.0100
+                echo verb > "$d/README.md" && g add -A && g commit -q -m 'alpha adds a new verb (#3)' -m "$(printf '## Summary\n\nprovider: x\nmeasured 42 repos')" && g tag v2026.280.0704
                 BIN=$(ls -1 /usr/local/lib/charly/plugins/*generate-podcast* 2>/dev/null | grep -v '\.providers' | head -1)
                 test -x "$BIN"
                 "$BIN" resolve --root /tmp/fx --cutoff 2026.274 > /tmp/bundle.json
-                # the entry at or above the floor is in, the one below it is not, and the digest ships
+                # the merge at or above the floor is in, the one below it is not, and the digest ships
                 grep -q 'alpha@2026.280.0704' /tmp/bundle.json
+                grep -q 'measured 42 repos' /tmp/bundle.json
                 ! grep -q 'alpha@2026.270.0100' /tmp/bundle.json
                 grep -q '"digest"' /tmp/bundle.json
             - check: the SHIPPED command refuses a cutoff that is not a CalVer floor (a check that can fail)
@@ -199,8 +203,8 @@ check-desk-schema-pod:
                   grep -q "\"id\": \"$id\"" /tmp/rx-bundle.json
                 done
                 test "$(grep -c '"digest"' /tmp/rx-bundle.json)" -eq 7
-                # the changelog-window adapter answers the same uniform grammar as the new leaves
-                "$BIN" resolve --root /tmp/fx --source 'changelog-window:2026.274' > /tmp/fx-spec.json
+                # the merge-window adapter answers the same uniform grammar as the new leaves
+                "$BIN" resolve --root /tmp/fx --source 'merge-window:2026.274' > /tmp/fx-spec.json
                 grep -q 'alpha@2026.280.0704' /tmp/fx-spec.json
                 # a pattern that matches nothing, and a word outside the vocabulary, are both REFUSED
                 if "$BIN" resolve --root "$R" --source 'glob:alpha@HEAD:src/**/*.rs' >/dev/null 2>&1; then

@@ -3,7 +3,7 @@ name: generate-podcast
 description: |-
   The podcast desk: turn a topic plus a set of sources into a two-host discussion — a script and,
   optionally, audio. Use when the task is to NARRATE landed change rather than make it: drafting a
-  podcast or audio-overview script, a changelog digest, release-notes narration, an "episode", or a
+  podcast or audio-overview script, a release digest, release-notes narration, an "episode", or a
   "what changed this week" story destined for opencharly/news-podcast.
 ---
 

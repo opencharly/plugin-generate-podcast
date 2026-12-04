@@ -3,7 +3,7 @@
 **The podcast desk** — turn a topic plus a set of sources into a two-host discussion, as a script and
 (optionally) as audio.
 
-Sources are pluggable: repo files, globs, changelog windows, git ranges, GitHub issues and PRs,
+Sources are pluggable: repo files, globs, merge windows, git ranges, GitHub issues and PRs,
 documents/PDFs/URLs, named doctrine sets, and prior episodes. Discussing *the latest code changes* is one
 source profile among many, not the purpose.
 

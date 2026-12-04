@@ -51,9 +51,8 @@ func ParseSpec(s string) (Spec, error) {
 // (R7a) and never invents an answer. Setting them is a CALLER's seam -- the unit tests point them at a
 // local server or an injected result -- never a fallback the adapter chooses for itself.
 type Deps struct {
-	Root    string              // the project/umbrella checkout the refs resolve against
-	Cutoff  string              // CalVer floor, recorded in the bundle
-	Tags    map[string][]string // repo -> tags, for the changelog-window reconciliation
+	Root    string // the project/umbrella checkout the refs resolve against
+	Cutoff  string // CalVer floor, recorded in the bundle
 	Git     func(dir string, args ...string) ([]byte, error)
 	Get     func(rawurl string) (body []byte, status int, err error)
 	APIBase string // GitHub REST base; defaults to https://api.github.com
@@ -89,22 +88,22 @@ func (d Deps) now() time.Time {
 }
 
 // resolverFunc appends what one adapter resolved. It writes into the bundle because two resolvers carry
-// bundle-level data the per-source list cannot: changelog-window reconciles tag gaps and counts the
-// repos it actually scanned.
+// bundle-level data the per-source list cannot: merge-window reports tag gaps and counts the repos it
+// actually scanned.
 type resolverFunc func(s Spec, d Deps, b *params.SourceBundle) error
 
 // resolvers is the closed adapter set. Keys are the `#Resolver` words; the ref form each expects is
 // documented on its function.
 var resolvers = map[string]resolverFunc{
-	"changelog-window": resolveChangelogWindow,
-	"file":             resolveFile,
-	"glob":             resolveGlob,
-	"git-log":          resolveGitLog,
-	"issues":           resolveIssues,
-	"prs":              resolvePRs,
-	"doc":              resolveDoc,
-	"doctrine":         resolveDoctrine,
-	"episode":          resolveEpisode,
+	"merge-window": resolveMergeWindow,
+	"file":         resolveFile,
+	"glob":         resolveGlob,
+	"git-log":      resolveGitLog,
+	"issues":       resolveIssues,
+	"prs":          resolvePRs,
+	"doc":          resolveDoc,
+	"doctrine":     resolveDoctrine,
+	"episode":      resolveEpisode,
 }
 
 // ResolverNames returns every implemented resolver word, sorted, so a usage/error message and the
@@ -158,7 +157,7 @@ func Resolve(specs []Spec, d Deps) (params.SourceBundle, error) {
 	}
 	sort.Slice(b.Entries, func(i, j int) bool { return b.Entries[i].Id < b.Entries[j].Id })
 	// A bundle assembled from explicit sources scans no directory: the honest numbers are the repos the
-	// sources actually come from. changelog-window sets the real scan counts itself.
+	// sources actually come from. merge-window sets the real scan counts itself.
 	if b.Repos_scanned == 0 {
 		repos := map[string]bool{}
 		for _, e := range b.Entries {
@@ -267,15 +266,15 @@ func readSource(what, full string) ([]byte, error) {
 	return body, nil
 }
 
-// resolveChangelogWindow — ref `<org>@<calver-floor>` or a bare floor. The umbrella walk itself lives in
-// resolve.go; this adapter carries it into the uniform `<resolver>:<ref>` grammar and records the real
-// scan counts and the tag gaps the reconciliation found.
-func resolveChangelogWindow(s Spec, d Deps, b *params.SourceBundle) error {
+// resolveMergeWindow — ref `<org>@<calver-floor>` or a bare floor. The walk itself lives in resolve.go;
+// this adapter carries it into the uniform `<resolver>:<ref>` grammar and records the real scan counts and
+// the tag gaps the walk found.
+func resolveMergeWindow(s Spec, d Deps, b *params.SourceBundle) error {
 	_, floor := splitProvenance(s.Ref)
 	if floor == "" {
 		floor = s.Ref
 	}
-	win, err := ResolveChangelogWindow(d.Root, floor, d.Tags)
+	win, err := ResolveMergeWindow(d, floor)
 	if err != nil {
 		return err
 	}

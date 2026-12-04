@@ -83,10 +83,10 @@ func validateCoverage(out params.TypedOutputs, b params.SourceBundle, sel *Selec
 	if cov.Repos_scanned > 0 && (cov.Repos_used <= 0 || cov.Repos_used > cov.Repos_scanned) {
 		return fmt.Errorf("validate: coverage.repos_used is %d against %d repos scanned", cov.Repos_used, cov.Repos_scanned)
 	}
-	// A tag with no entry is a landing the record does not narrate. It is material, so the episode has to
+	// A tag whose record could not be recovered is a landing the record does not narrate. It is material, so the episode has to
 	// say it out loud rather than report a fully covered window.
 	if len(b.Tag_gaps) > 0 && len(out.Gaps) == 0 {
-		return fmt.Errorf("validate: the window holds %d tag gap(s) (a landing with no CHANGELOG entry) and the episode states none -- gaps: is mandatory whenever the window is incomplete",
+		return fmt.Errorf("validate: the window holds %d tag gap(s) (a merge whose record could not be recovered) and the episode states none -- gaps: is mandatory whenever the window is incomplete",
 			len(b.Tag_gaps))
 	}
 	return nil

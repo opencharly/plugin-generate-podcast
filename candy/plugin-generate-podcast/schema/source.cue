@@ -1,6 +1,6 @@
 package podcast
 
-#Resolver: "file" | "glob" | "changelog-window" | "git-log" | "issues" | "prs" | "doc" | "doctrine" | "episode"
+#Resolver: "file" | "glob" | "merge-window" | "git-log" | "issues" | "prs" | "doc" | "doctrine" | "episode"
 
 // #Source — one RESOLVED source. `digest` is mandatory: a source without a digest is not a receipt.
 #Source: {

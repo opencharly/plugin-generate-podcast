@@ -38,6 +38,8 @@ git log --first-parent --since='<start>' --until='<end>' --format='%H %cI %s' or
 git log -1 --format='%B' <sha>
 ```
 
+The `merge-window` resolver does this walk for you across every top-level checkout of an umbrella (`generate-podcast resolve --root <umbrella> --cutoff <YYYY.DDD>`): it reads each repo's `vYYYY.DDD.HHMM` tags from the cutoff on, takes each tagged commit's message as the record, and for a merge squashed before the PR body became the message recovers the body from the PR its subject names (`… (#N)`); a merge with neither is a gap.
+
 Which repos had landings — ask GitHub across the org:
 
 ```bash
