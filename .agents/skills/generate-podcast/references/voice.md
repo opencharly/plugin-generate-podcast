@@ -38,7 +38,7 @@ Load-bearing pairs for a script:
 | **candy** / **box** / **stack** | layer / metalayer / image-candy / template |
 | **step** — one intent plus its verb | plan / feature / probe |
 | **plugin** — the code that serves words | provider / kit |
-| **deployment** — pod, vm, kubernetes, local, android | fleet / member |
+| **deployment** — pod, vm, kubernetes, local | fleet / member |
 | **artifact** — the built form of a box, an image or a disk | — |
 | **document** / **node** / **identity** | workspace / entity |
 
