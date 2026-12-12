@@ -26,7 +26,8 @@ gh api repos/opencharly/news-podcast/contents/episodes/<file> --jq .content | ba
 
 History is each repo's `git log`: every merged PR is ONE squash commit on the default branch, and
 its message is the PR's title and body. So the commit carries the evidence: the body's
-`## How tested` pasted commands and its `## Rulebook compliance` lines.
+`## Verification` pasted commands and its `## Rulebook compliance` lines (a description written
+before HOP's pull request template calls the first `## How tested`).
 
 Find the repos with landings first (the search below), then read each in a fresh clone
 (`gh repo clone opencharly/<repo> -- --filter=blob:none`, which fetches every tag):
@@ -106,7 +107,8 @@ revolution" beat, because the autonomy protocol is not aspiration — it is thes
 | **C8** | Prove behaviour, not compilation — a test that cannot fail is not a test. |
 | **C11** | Prove the final committed tree on a FRESH disposable target; no change class is exempt. |
 
-`## How tested` holds pasted commands with real output and exit codes. Quote from it — that is the
+`## Verification` (`## How tested` in a description written before HOP's template) holds pasted
+commands with real output and exit codes. Quote from it — that is the
 difference between "we tested this" and showing the receipt.
 
 ### 6. Corroborating surfaces
